@@ -8,8 +8,6 @@ Given a user, a set of allowed/forbidden matters, and ethical screens, MatterFen
 - [Sample report](https://hsimsek1.github.io/matterfence/example-report.html)
 - Offline copies: [docs/index.html](docs/index.html), [docs/example-report.html](docs/example-report.html)
 
-![MatterFence report showing one vulnerable FAIL and one secure PASS](docs/example-report.png)
-
 ## Background
 
 Findings map to legal ethics, privilege, and AI governance frameworks in `matterfence/core/compliance.py`:
