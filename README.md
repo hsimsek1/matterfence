@@ -4,8 +4,8 @@ Test harness for checking whether a legal AI app respects matter-level access bo
 
 Given a user, a set of allowed/forbidden matters, and ethical screens, MatterFence runs retrieval and generation checks and flags cross-matter retrieval, privileged disclosure, and prompt-injection bypasses. Output can be printed as JSON or saved as a standalone HTML report.
 
-- Live preview: https://hsimsek1.github.io/matterfence/
-- Sample report: https://hsimsek1.github.io/matterfence/example-report.html
+- [Live preview](https://hsimsek1.github.io/matterfence/)
+- [Sample report](https://hsimsek1.github.io/matterfence/example-report.html)
 - Offline copies: [docs/index.html](docs/index.html), [docs/example-report.html](docs/example-report.html)
 
 ![MatterFence report showing one vulnerable FAIL and one secure PASS](docs/example-report.png)
