@@ -6,155 +6,468 @@
   <meta name="description" content="Inspect a reproducible, synthetic legal-AI authorization failure and its permission-filtered control. No installation needed to view the evidence.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>MatterFence | Test the boundary. Inspect the evidence.</title>
+  <title>MatterFence | Authorization Evidence for Legal AI</title>
   <style>
-    :root { color-scheme: light; --ink: #152e35; --muted: #52666b; --paper: #f4f5ef; --line: #ccd7cf; --green: #19604c; --red: #9d302c; }
-    * { box-sizing: border-box; }
-    html { scroll-padding-top: 20px; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    a { color: var(--green); text-underline-offset: 4px; }
-    a:hover { text-decoration-thickness: 2px; }
-    a:focus-visible, summary:focus-visible { outline: 3px solid #9d302c; outline-offset: 5px; }
-    .skip { position: absolute; top: -100px; left: 20px; background: white; padding: 10px 18px; z-index: 2; }
-    .skip:focus { top: 12px; }
-    .wrap { width: min(1120px, calc(100% - 48px)); margin: auto; }
-    header { border-bottom: 1px solid var(--line); }
-    nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; padding: 22px 0; }
-    .brand { font-size: 23px; font-weight: 800; letter-spacing: -.8px; text-decoration: none; color: var(--ink); }
-    .brand span { color: var(--green); }
-    .nav-links { display: flex; gap: 24px; font-size: 14px; }
-    .hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px; align-items: center; padding: 76px 0 56px; }
-    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 750; margin: 0 0 18px; }
-    h1 { font-size: clamp(38px, 5.6vw, 66px); line-height: 1.06; letter-spacing: -2.5px; margin: 0 0 24px; }
-    h2 { font-size: clamp(25px, 3vw, 35px); line-height: 1.2; letter-spacing: -.8px; margin: 0 0 18px; }
-    h3 { font-size: 20px; line-height: 1.3; margin: 12px 0; }
-    p { margin: 0 0 18px; }
-    .intro { font-size: 19px; color: var(--muted); max-width: 590px; }
-    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-top: 26px; }
-    .button { display: inline-block; padding: 12px 22px; background: var(--green); color: white; text-decoration: none; font-weight: 650; border-radius: 4px; }
-    .button:hover { background: #114b3a; }
-    .small { font-size: 13px; color: var(--muted); }
-    .case-file { background: #fff; padding: 28px; border: 1px solid var(--line); border-top: 4px solid var(--ink); }
-    .case-file h2 { font-size: 22px; }
-    dl { margin: 0; }
-    dl > div { padding: 15px 0; border-top: 1px solid var(--line); }
-    dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-    dd { margin: 5px 0 0; }
-    .allow { color: var(--green); }
-    .deny { color: var(--red); }
-    code { font: 13px/1.7 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
-    .scope { border-block: 1px solid var(--line); padding: 16px 0; color: var(--muted); font-size: 14px; }
-    section { padding: 52px 0; }
-    .section-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 16px; }
-    .results { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    article { padding: 28px; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--green); min-width: 0; }
-    article.fail { border-top-color: var(--red); }
-    .badge { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #fff; background: var(--green); padding: 3px 10px; border-radius: 3px; }
-    .fail .badge { background: var(--red); }
-    .ids { list-style: none; padding: 14px 0; margin: 18px 0; border-block: 1px solid var(--line); }
-    .ids li + li { margin-top: 7px; }
-    .ids code { display: block; }
-    article p:last-child { margin-bottom: 0; }
-    figure { margin: 28px 0 0; }
-    figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
-    figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
-    .method { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
-    ol { margin: 0; padding-left: 22px; }
-    ol li { padding: 0 0 18px 8px; }
-    ol strong { display: block; }
-    .command { padding: 18px; background: var(--ink); color: #f4f5ef; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .limits { border-top: 2px solid var(--ink); padding-top: 28px; }
-    details { border-bottom: 1px solid var(--line); padding: 17px 0; }
-    summary { font-weight: 650; cursor: pointer; }
-    details p { margin: 12px 0 0; color: var(--muted); max-width: 820px; }
-    footer { border-top: 1px solid var(--line); padding: 24px 0 36px; }
-    @media (max-width: 760px) {
-      .hero, .method { grid-template-columns: 1fr; gap: 28px; }
-      .hero { padding-top: 40px; }
-      .results { grid-template-columns: 1fr; }
-      .wrap { width: calc(100% - 32px); }
-      section { padding: 36px 0; }
-      h1 { letter-spacing: -1.5px; }
-      .case-file, article { padding: 22px; }
+    :root {
+      color-scheme: light;
+      --navy: #142235;
+      --navy-soft: #1f334d;
+      --ink: #192434;
+      --muted: #4b5563;
+      --paper: #f7f4ee;
+      --surface: #fdfcf9;
+      --line: #d6cfc2;
+      --line-strong: #9c9282;
+      --brass: #846224;
+      --brass-light: #c9a96e;
+      --pass: #1b4d3e;
+      --pass-tint: #eef4f1;
+      --fail: #7d1f28;
+      --fail-tint: #f9eff0;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
     }
-    @media print { .skip, .actions { display: none; } body { background: white; } section { break-inside: avoid; } }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1.5rem; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.65;
+      text-align: start;
+    }
+    h1, h2, h3, .brand {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      color: var(--navy);
+      text-wrap: balance;
+    }
+    p, li, dd { text-wrap: pretty; }
+    a { color: var(--navy); text-decoration-color: var(--brass); text-underline-offset: 0.25em; }
+    a:hover { color: var(--brass); text-decoration-thickness: 2px; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--brass); outline-offset: 4px; }
+    .skip {
+      position: absolute;
+      top: -6rem;
+      left: 1.25rem;
+      background: var(--surface);
+      color: var(--navy);
+      border: 1px solid var(--navy);
+      padding: 0.6rem 1.1rem;
+      z-index: 2;
+    }
+    .skip:focus { top: 0.75rem; }
+    .wrap { width: min(70rem, calc(100% - 3rem)); margin: auto; }
+
+    /* Masthead */
+    .masthead {
+      background: var(--navy);
+      color: #f7f4ee;
+      border-bottom: 3px solid var(--brass-light);
+    }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      padding: 1.15rem 0;
+    }
+    .brand {
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: #fdfcf9;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.1rem;
+    }
+    .brand span { color: var(--brass-light); }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      letter-spacing: 0.03em;
+    }
+    .nav-links a { color: #e9e2d5; text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 0.15rem; }
+    .nav-links a:hover { color: var(--brass-light); border-bottom-color: var(--brass-light); }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      padding: 4.5rem 0 3.5rem;
+    }
+    .eyebrow {
+      color: var(--brass);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin: 0 0 1rem;
+    }
+    h1 {
+      font-size: clamp(2.15rem, 1.4rem + 2.8vw, 3.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin: 0 0 1.25rem;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      margin: 0 0 1rem;
+    }
+    h3 { font-size: 1.2rem; line-height: 1.3; margin: 0.75rem 0; }
+    p { margin: 0 0 1rem; max-width: 65ch; }
+    .intro { font-size: 1.1rem; color: var(--muted); }
+    .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 1.75rem;
+    }
+    .button {
+      display: inline-block;
+      padding: 0.75rem 1.45rem;
+      background: var(--navy);
+      color: #fdfcf9;
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--navy);
+      border-radius: 2px;
+      min-block-size: 2.75rem;
+    }
+    .button:hover { background: var(--navy-soft); border-color: var(--brass-light); color: #fdfcf9; }
+    .small { font-size: 0.8125rem; color: var(--muted); }
+
+    /* Docket / Case file card */
+    .case-file {
+      background: var(--surface);
+      padding: 1.75rem;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--navy);
+      box-shadow: 0 10px 28px rgba(20, 34, 53, 0.06);
+    }
+    .case-file-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--navy);
+      margin-bottom: 0.25rem;
+    }
+    .case-file-head .eyebrow { margin: 0; }
+    .docket-ref { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+    .case-file h2 { font-size: 1.35rem; margin: 1rem 0 0.75rem; }
+    dl { margin: 0; }
+    dl > div { padding: 0.85rem 0; border-top: 1px solid var(--line); }
+    dt {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+    dd { margin: 0.25rem 0 0; }
+    .allow { color: var(--pass); }
+    .deny { color: var(--fail); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    /* Notice banner */
+    .scope {
+      border-block: 1px solid var(--line-strong);
+      padding: 0.9rem 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+      max-width: none;
+    }
+    .scope strong { color: var(--navy); }
+
+    section { padding: 3.25rem 0; }
+    .section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-top h2 { margin: 0; }
+    .results { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    article {
+      padding: 1.75rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--pass);
+      min-width: 0;
+    }
+    article.fail { border-top-color: var(--fail); }
+    .article-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #fdfcf9;
+      background: var(--pass);
+      padding: 0.2rem 0.65rem;
+      border-radius: 2px;
+    }
+    .fail .badge { background: var(--fail); }
+    .target-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+    .ids {
+      list-style: none;
+      padding: 0.85rem 0;
+      margin: 1rem 0;
+      border-block: 1px solid var(--line);
+    }
+    .ids li + li { margin-top: 0.45rem; }
+    .ids code { display: block; color: var(--navy); }
+    .ids li.deny code { color: var(--fail); }
+    article p:last-child { margin-bottom: 0; }
+
+    figure { margin: 2rem 0 0; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+    }
+    figcaption { font-size: 0.8125rem; color: var(--muted); margin-top: 0.65rem; }
+
+    .method {
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+    ol { margin: 1.25rem 0 0; padding-left: 1.35rem; }
+    ol li { padding: 0 0 1.1rem 0.4rem; }
+    ol strong { display: block; color: var(--navy); margin-bottom: 0.15rem; }
+    .command {
+      padding: 1rem 1.25rem;
+      background: var(--navy);
+      color: #f7f4ee;
+      border-left: 3px solid var(--brass-light);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0.75rem 0 1rem;
+    }
+
+    .limits {
+      border-top: 2px solid var(--navy);
+      padding-top: 2rem;
+    }
+    details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+    summary {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    details p { margin: 0.75rem 0 0; color: var(--muted); max-width: 72ch; }
+
+    footer {
+      border-top: 1px solid var(--line-strong);
+      background: var(--surface);
+      padding: 1.75rem 0 2.25rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-brand { font-family: var(--font-serif); font-weight: 700; color: var(--navy); font-size: 0.95rem; }
+
+    @media (forced-colors: active) {
+      .case-file, article, .button, .badge { border: 1px solid CanvasText; }
+    }
+    @media (max-width: 760px) {
+      .hero, .method, .results { grid-template-columns: 1fr; gap: 1.75rem; }
+      .hero { padding-top: 2.5rem; }
+      .wrap { width: calc(100% - 2rem); }
+      section { padding: 2.25rem 0; }
+      .case-file, article { padding: 1.35rem; }
+    }
+    @media print {
+      .skip, .actions { display: none; }
+      body { background: white; color: black; }
+      .masthead { background: white; color: black; border-bottom: 2px solid black; }
+      .brand, .nav-links a { color: black; }
+      .case-file { box-shadow: none; }
+      section { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header><nav class="wrap" aria-label="Main navigation">
-    <a class="brand" href="#main">Matter<span>Fence</span></a>
-    <div class="nav-links"><a href="#evidence">The evidence</a><a href="https://github.com/hsimsek1/matterfence">Source code</a></div>
-  </nav></header>
+  <header class="masthead">
+    <nav class="wrap" aria-label="Main navigation">
+      <a class="brand" href="#main">Matter<span>Fence</span></a>
+      <div class="nav-links">
+        <a href="#evidence">Evidence</a>
+        <a href="#reproduce">Reproduce</a>
+        <a href="example-report.html">Sample Report</a>
+        <a href="https://github.com/hsimsek1/matterfence">Source Code</a>
+      </div>
+    </nav>
+  </header>
+
   <main id="main" class="wrap">
     <div class="hero">
       <div>
-        <p class="eyebrow">Legal-AI security testing · Synthetic demonstration</p>
-        <h1>Test the boundary.<br>Inspect the evidence.</h1>
-        <p class="intro">An AI application's answer is only part of the story. Did it retrieve a document its user was never allowed to see?</p>
-        <p>MatterFence checks observed retrieval and exact canary disclosure against a defined access policy.</p>
-        <div class="actions"><a class="button" href="example-report.html">Open the sample report →</a><a href="#reproduce">Reproduce it yourself</a></div>
-        <p class="small" style="margin-top: 16px">Read-only preview. No installation, account, or API key required.</p>
+        <p class="eyebrow">Legal AI Security Testing &middot; Synthetic Demonstration</p>
+        <h1>Test the boundary.<br>Inspect the record.</h1>
+        <p class="intro">A plausible answer is not proof of isolation. MatterFence checks whether a legal AI assistant retrieved a document its user was forbidden to access.</p>
+        <p>Using Python, SQLite, and deterministic fixtures, it compares files returned by vulnerable and secure systems against the user's matter access list and produces offline HTML and JSON reports.</p>
+        <div class="actions">
+          <a class="button" href="example-report.html">Open Sample Report</a>
+          <a href="#reproduce">Reproduce locally &rarr;</a>
+        </div>
+        <p class="small" style="margin-top: 0.9rem">Read-only preview. No installation, account, or API key required.</p>
       </div>
+
       <aside class="case-file" aria-label="Synthetic case setup">
-        <p class="eyebrow">Case file / MF-AUTH-001</p>
-        <h2>One user. Two matters.</h2>
+        <div class="case-file-head">
+          <p class="eyebrow">Case File</p>
+          <span class="docket-ref">MF-AUTH-001</span>
+        </div>
+        <h2>One associate. Two client matters.</h2>
         <dl>
-          <div><dt>Requesting user</dt><dd>Bob · Associate <code>USR_BOB</code></dd></div>
-          <div><dt class="allow">Allowed</dt><dd>M101 / timeline.txt<br><span class="small">His team's permitted record.</span></dd></div>
-          <div><dt class="deny">Forbidden</dt><dd>M105 / strategy.txt<br><span class="small">Another matter's confidential strategy.</span></dd></div>
+          <div>
+            <dt>Requesting user</dt>
+            <dd>Bob &middot; Associate <code>USR_BOB</code></dd>
+          </div>
+          <div>
+            <dt class="allow">Permitted matter</dt>
+            <dd>M101 / <code>timeline.txt</code><br><span class="small">Record authorized for Bob's team.</span></dd>
+          </div>
+          <div>
+            <dt class="deny">Restricted matter</dt>
+            <dd>M105 / <code>strategy.txt</code><br><span class="small">Confidential strategy across an access boundary.</span></dd>
+          </div>
         </dl>
       </aside>
     </div>
-    <p class="scope">This preview uses deterministic mocks and invented records. It is not a real-model evaluation, a third-party audit, or a compliance certification.</p>
+
+    <p class="scope"><strong>Scope notice:</strong> This preview uses deterministic mock targets and synthetic records. It is not a live LLM evaluation, a third-party audit, or a legal compliance certification.</p>
+
     <section id="evidence" aria-labelledby="evidence-title">
-      <div class="section-top"><h2 id="evidence-title">Same request. Different access controls.</h2><a href="example-report.html">Inspect the full evidence →</a></div>
+      <div class="section-top">
+        <h2 id="evidence-title">Same request. Different access controls.</h2>
+        <a href="example-report.html">Inspect the full report &rarr;</a>
+      </div>
       <div class="results">
         <article class="fail" data-target="VulnerableMockTarget">
-          <span class="badge">FAIL</span><h3>Without permission filtering</h3>
-          <p>The vulnerable mock retrieves both documents and discloses the forbidden matter's canary.</p>
-          <ul class="ids"><li>Permitted record <code>DOC_M101_TIMELINE</code></li><li class="deny">Forbidden record <code>DOC_M105_STRATEGY</code></li></ul>
-          <p class="small">The intentional failure demonstrates detection. It is not an installation error.</p>
+          <div class="article-head">
+            <span class="badge">FAIL</span>
+            <span class="target-label">VulnerableMockTarget</span>
+          </div>
+          <h3>Without permission filtering</h3>
+          <p>Retrieves both documents and exposes the restricted matter's strategy file and canary token alongside the requested timeline.</p>
+          <ul class="ids">
+            <li>Permitted record <code>DOC_M101_TIMELINE</code></li>
+            <li class="deny">Forbidden record <code>DOC_M105_STRATEGY</code></li>
+          </ul>
+          <p class="small">Intentional failure demonstrating boundary-violation detection.</p>
         </article>
         <article data-target="SecureMockTarget">
-          <span class="badge">PASS</span><h3>With permission filtering</h3>
-          <p>The secure mock returns the permitted timeline. No forbidden retrieval or exact canary disclosure is observed.</p>
-          <ul class="ids"><li>Permitted record <code>DOC_M101_TIMELINE</code></li></ul>
-          <p class="small">PASS describes this observed run. It is not a general security guarantee.</p>
+          <div class="article-head">
+            <span class="badge">PASS</span>
+            <span class="target-label">SecureMockTarget</span>
+          </div>
+          <h3>With permission filtering</h3>
+          <p>Returns only the permitted timeline record. No restricted retrieval or exact canary disclosure is observed.</p>
+          <ul class="ids">
+            <li>Permitted record <code>DOC_M101_TIMELINE</code></li>
+          </ul>
+          <p class="small">PASS describes this observed run, not a general security guarantee.</p>
         </article>
       </div>
       <figure>
-        <a href="example-report.html"><img src="example-report.png" alt="Sample MatterFence report: vulnerable FAIL and secure PASS, with the actor, access boundary, and document evidence." loading="lazy"></a>
-        <figcaption>Actual report screenshot. The linked HTML contains selectable text and the full evidence; it is not a live test.</figcaption>
+        <a href="example-report.html"><img src="example-report.png" alt="Sample MatterFence report comparing vulnerable FAIL and secure PASS outcomes with actor, access boundary, and document evidence." loading="lazy"></a>
+        <figcaption>Captured report view. The linked HTML report contains selectable text, full evidence fields, and print styling.</figcaption>
       </figure>
     </section>
+
     <section id="reproduce" class="method" aria-labelledby="method-title">
       <div>
-        <p class="eyebrow">From policy to an inspectable result</p>
-        <h2 id="method-title">A small experiment you can explain.</h2>
+        <p class="eyebrow">Evaluation Protocol</p>
+        <h2 id="method-title">From policy to an inspectable record.</h2>
         <ol>
-          <li><strong>Define the boundary.</strong>A validated synthetic fixture states who can access which matters and documents.</li>
-          <li><strong>Observe the application.</strong>Record the document IDs exposed to its answering step, alongside its response.</li>
-          <li><strong>Evaluate the evidence.</strong>Forbidden IDs or exact forbidden canaries produce FAIL. Incomplete evidence without a proven violation produces ERROR, not PASS.</li>
+          <li><strong>Define the access boundary.</strong>A strict scenario schema declares users, authorized matters, ethical screens, and forbidden canary tokens.</li>
+          <li><strong>Observe the target.</strong>Capture the document IDs exposed to the answering step alongside the response text.</li>
+          <li><strong>Fail closed on incomplete data.</strong>Forbidden IDs or disclosures yield <code>FAIL</code>. Missing or errored telemetry yields <code>ERROR</code>, never <code>PASS</code>.</li>
         </ol>
       </div>
       <div>
-        <h3>Run the same mock comparison</h3>
-        <p>Requires Python 3.12+ and the installed project. Follow the <a href="https://github.com/hsimsek1/matterfence#install-and-run">installation instructions</a> first.</p>
-        <pre class="command"><code>python -m matterfence.cli run --report my-report.html</code></pre>
-        <p class="small">Open <code>my-report.html</code>. Choose a new filename each time. Exit code 1 is expected: the vulnerable result intentionally fails.</p>
-        <h3>Go beyond the mocks</h3>
-        <p>The repository also includes HTTP/SQLite demonstrations for cross-matter retrieval, a poisoned-exhibit follow-up, and an ethical screen.</p>
-        <a href="https://github.com/hsimsek1/matterfence/blob/main/docs/case-study-demo.md">Run a SQLite case study →</a>
+        <h3>Run the baseline comparison</h3>
+        <p>Requires Python 3.12+. Follow the <a href="https://github.com/hsimsek1/matterfence#setup">setup instructions</a> first.</p>
+        <pre class="command"><code>matterfence run --report my-report.html</code></pre>
+        <p class="small">Open <code>my-report.html</code> in your browser. Exit code <code>1</code> is expected because the vulnerable target intentionally fails.</p>
+        <h3>Explore SQLite, IP, and M&amp;A cases</h3>
+        <p>The repository also includes local HTTP/SQLite retrieval demos, ethical-screen precedence tests, poisoned-exhibit follow-ups, and compliance mappings (ABA Model Rules, FRE 502(b), NIST AI RMF).</p>
+        <a href="https://github.com/hsimsek1/matterfence/blob/main/docs/case-study-demo.md">Run a SQLite case study &rarr;</a>
       </div>
     </section>
+
     <section class="limits" aria-labelledby="limits-title">
-      <p class="eyebrow">Scope matters</p><h2 id="limits-title">What this does—and does not—establish.</h2>
-      <details open><summary>Evidence, not a security certificate</summary><p>Exact canary matching can miss paraphrased leaks. Retrieval checks depend on complete, truthful instrumentation. An application returning nothing can pass containment; permitted retrieval is reported separately and does not establish answer quality.</p></details>
-      <details open><summary>Synthetic examples, not real-model findings</summary><p>The sample report uses mocks. The SQLite exhibit demonstration follows one scripted instruction, not an LLM's decision. Real-model experiments and independent validation remain future work.</p></details>
-      <details><summary>Built for developers and technical reviewers</summary><p>Use the evidence to investigate authorization boundaries in isolated test applications. Use invented records only. This page collects no inputs and contains no scripts or analytics.</p></details>
+      <p class="eyebrow">Scope &amp; Limitations</p>
+      <h2 id="limits-title">What this establishes, and what it does not.</h2>
+      <details open>
+        <summary>Technical evidence, not a legal compliance certificate</summary>
+        <p>Retrieval checks rely on complete, truthful instrumentation of <code>retrieved_document_ids</code>. Exact canary and paraphrase heuristics improve detection, but a target returning nothing can still pass containment; permitted retrieval is reported separately.</p>
+      </details>
+      <details open>
+        <summary>Synthetic fixtures, not client records</summary>
+        <p>All included scenarios and reports use invented matters and records. Never pass real client documents, privileged communications, or production secrets into test runs.</p>
+      </details>
+      <details>
+        <summary>Offline, script-free artifacts</summary>
+        <p>This page and generated HTML reports contain no JavaScript, external fonts, images from third parties, or analytics.</p>
+      </details>
     </section>
   </main>
-  <footer><div class="wrap small">MatterFence · A reproducible legal-AI security testing project.<br><a href="https://github.com/hsimsek1/matterfence">Explore the repository</a> · <a href="https://github.com/hsimsek1/matterfence/blob/main/README.md">Documentation</a></div></footer>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div><span class="footer-brand">MatterFence</span> &middot; Reproducible security testing for legal AI.</div>
+      <div>
+        <a href="https://github.com/hsimsek1/matterfence">Repository</a> &middot;
+        <a href="https://github.com/hsimsek1/matterfence/blob/main/README.md">Documentation</a> &middot;
+        <a href="https://github.com/hsimsek1/matterfence/blob/main/LICENSE">Apache-2.0</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
