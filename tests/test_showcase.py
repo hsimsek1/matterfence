@@ -135,12 +135,14 @@ def test_showcase_links_resolve_without_installation(showcase):
 
 
 def test_showcase_is_passive_and_uses_only_local_images(showcase):
-    assert not {"script", "iframe", "form", "input", "object", "embed", "base", "link"} & {
+    assert not {"iframe", "form", "input", "object", "embed", "base", "link"} & {
         tag for tag, _ in showcase.elements
     }
     for tag, attrs in showcase.elements:
         assert not any(name.startswith("on") for name in attrs)
         assert not {"srcdoc", "srcset", "action", "formaction", "ping"} & attrs.keys()
+        if tag == "script":
+            assert "src" not in attrs
         if "src" in attrs:
             assert tag == "img"
             assert attrs["src"] == "example-report.png"
@@ -153,7 +155,7 @@ def test_showcase_is_passive_and_uses_only_local_images(showcase):
     assert policies == [
         (
             "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; "
-            "base-uri 'none'; form-action 'none'"
+            "script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
         )
     ]
     html = (DOCS / "index.html").read_text(encoding="utf-8")
