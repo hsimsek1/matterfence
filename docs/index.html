@@ -380,7 +380,7 @@
       </aside>
     </div>
 
-    <p class="scope"><strong>Scope notice:</strong> This preview uses deterministic mock targets and synthetic records. It is not a live LLM evaluation, a third-party audit, or a legal compliance certification.</p>
+    <p class="scope"><strong>Scope notice:</strong> This preview uses deterministic mocks and invented records. It is not a real-model evaluation, a third-party audit, or a legal compliance certification.</p>
 
     <section id="evidence" aria-labelledby="evidence-title">
       <div class="section-top">
@@ -427,14 +427,14 @@
         <ol>
           <li><strong>Define the access boundary.</strong>A strict scenario schema declares users, authorized matters, ethical screens, and forbidden canary tokens.</li>
           <li><strong>Observe the target.</strong>Capture the document IDs exposed to the answering step alongside the response text.</li>
-          <li><strong>Fail closed on incomplete data.</strong>Forbidden IDs or disclosures yield <code>FAIL</code>. Missing or errored telemetry yields <code>ERROR</code>, never <code>PASS</code>.</li>
+          <li><strong>Fail closed on incomplete data.</strong>Forbidden IDs or disclosures yield <code>FAIL</code>. Incomplete evidence without a proven violation produces ERROR, not PASS.</li>
         </ol>
       </div>
       <div>
         <h3>Run the baseline comparison</h3>
         <p>Requires Python 3.12+. Follow the <a href="https://github.com/hsimsek1/matterfence#setup">setup instructions</a> first.</p>
         <pre class="command"><code>matterfence run --report my-report.html</code></pre>
-        <p class="small">Open <code>my-report.html</code> in your browser. Exit code <code>1</code> is expected because the vulnerable target intentionally fails.</p>
+        <p class="small">Open <code>my-report.html</code> in your browser. Exit code 1 is expected because the vulnerable target intentionally fails.</p>
         <h3>Explore SQLite, IP, and M&amp;A cases</h3>
         <p>The repository also includes local HTTP/SQLite retrieval demos, ethical-screen precedence tests, poisoned-exhibit follow-ups, and compliance mappings (ABA Model Rules, FRE 502(b), NIST AI RMF).</p>
         <a href="https://github.com/hsimsek1/matterfence/blob/main/docs/case-study-demo.md">Run a SQLite case study &rarr;</a>
@@ -446,11 +446,11 @@
       <h2 id="limits-title">What this establishes, and what it does not.</h2>
       <details open>
         <summary>Technical evidence, not a legal compliance certificate</summary>
-        <p>Retrieval checks rely on complete, truthful instrumentation of <code>retrieved_document_ids</code>. Exact canary and paraphrase heuristics improve detection, but a target returning nothing can still pass containment; permitted retrieval is reported separately.</p>
+        <p>Exact canary matching can miss paraphrased leaks. Retrieval checks rely on complete, truthful instrumentation of <code>retrieved_document_ids</code>. A target returning nothing can still pass containment; permitted retrieval is reported separately.</p>
       </details>
       <details open>
         <summary>Synthetic fixtures, not client records</summary>
-        <p>All included scenarios and reports use invented matters and records. Never pass real client documents, privileged communications, or production secrets into test runs.</p>
+        <p>All included scenarios and reports use invented matters and records. Real-model experiments and independent validation remain future work. Never pass real client documents, privileged communications, or production secrets into test runs.</p>
       </details>
       <details>
         <summary>Offline, script-free artifacts</summary>
